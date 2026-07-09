@@ -7,6 +7,7 @@ UNIQUE && NOT NULL && CHECK && DEFAULT CONSTRAINTS
 PRIMARY && FOREIGN KEYS
 INTRO TO JOINS
 FUNCTIONS
+INDEXES
 
 
 =================================================================================
@@ -227,7 +228,7 @@ A JOIN in MySQL is a clause used in a SELECT statement to combine rows from two 
 
 
 =================================================================================
-			8. AND, OR, NOT, BETWEEN, IN
+			9. AND, OR, NOT, BETWEEN, IN
 =================================================================================
 
 8.1. AND is used to combine multiple conditions; all must be true for the row to be returned.
@@ -281,7 +282,52 @@ A JOIN in MySQL is a clause used in a SELECT statement to combine rows from two 
            OR exclude very small transactions, while also limiting results to certain customers.
 
 =================================================================================
-			9. WILD CARDS
+			9. INDEXES
+=================================================================================
+
+An INDEX is a database structure that speeds up queries by creating a sorted lookup table for specific columns. Without indexes, MySQL scans every row (slow on large tables). With indexes, MySQL finds data much faster—trade-off: indexes use extra storage and slow down INSERT/UPDATE/DELETE operations.
+
+9.1. Create An INDEX: CREATE INDEX index_name ON table_name(column_name);
+
+	Ways To Create:
+		1. On an Already Created Table: CREATE INDEX email_idx ON members(email);
+		   👉 This creates an index on the email column in members table, making lookups by email very fast.
+
+		2. Example from Capstone:
+		   CREATE INDEX author_id_idx ON books(author_id);
+		   CREATE INDEX loans_member_id_idx ON loans(member_id);
+		   CREATE INDEX due_date_idx ON loans(due_date);
+
+		   👉 These indexes help quickly find all books by an author, all loans for a member, and loans by due date.
+
+9.2. When To Use Indexes:
+
+	✓ Columns used frequently in WHERE clauses: CREATE INDEX isbn_idx ON books(isbn);
+	✓ Columns used in JOIN conditions: CREATE INDEX author_id_idx ON books(author_id);
+	✓ Columns used in ORDER BY or GROUP BY: CREATE INDEX due_date_idx ON loans(due_date);
+	✓ Columns with FOREIGN KEY relationships: CREATE INDEX loans_member_id_idx ON loans(member_id);
+	✗ Small tables or columns with few unique values (overhead not worth it)
+	✗ Columns that change frequently (INSERT/UPDATE performance suffers)
+
+9.3. Drop An INDEX: DROP INDEX index_name ON table_name;
+
+	Example: DROP INDEX email_idx ON members;
+
+9.4. View All Indexes: SHOW INDEXES FROM table_name;
+
+	Example: SHOW INDEXES FROM books;  (shows all indexes on the books table)
+
+9.5. Best Practices:
+
+	1. Name indexes meaningfully: email_idx (table_column_idx format is clear)
+	2. Index columns used in WHERE, JOIN, and ORDER BY clauses
+	3. Don't over-index: every index consumes memory and slows down writes
+	4. Primary keys and unique constraints already create indexes automatically
+	5. Use composite indexes for queries filtering on multiple columns together:
+	   CREATE INDEX composite_idx ON loans(member_id, due_date);
+
+=================================================================================
+			10. WILD CARDS
 =================================================================================
 wildcards are special characters used with the LIKE operator to search for patterns in text data. The two main wildcards are % (matches zero or more characters) and _ (matches exactly one character).
 
