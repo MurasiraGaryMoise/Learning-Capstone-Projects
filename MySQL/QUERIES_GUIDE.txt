@@ -7,7 +7,10 @@ UNIQUE && NOT NULL && CHECK && DEFAULT CONSTRAINTS
 PRIMARY && FOREIGN KEYS
 INTRO TO JOINS
 FUNCTIONS
+AND, OR, NOT, BETWEEN, IN
 INDEXES
+WILD CARDS
+GROUP BY & HAVING (AGGREGATING DATA & FILTERING DUPLICATES)
 
 
 =================================================================================
@@ -349,7 +352,83 @@ Use % when you want flexibility with length.
 
 Combine them for powerful pattern matching.
 
+=================================================================================
+			11. GROUP BY & HAVING (AGGREGATING DATA & FILTERING DUPLICATES)
+=================================================================================
+
+GROUP BY is used to group rows that have the same value in a column, typically combined with aggregate functions (COUNT, SUM, AVG, etc.) to summarize data. HAVING is used to filter groups based on aggregate conditions (similar to WHERE, but for grouped data).
+
+11.1. GROUP BY Basics:
+
+	Ways To Use:
+		1. Example: SELECT author_id, COUNT(*) AS total_books FROM books GROUP BY author_id;
+		   👉 This groups books by author and counts how many books each author has written.
+		   Output: Shows each author_id with their total book count.
+
+		2. Example: SELECT genre, AVG(price) AS average_price FROM products GROUP BY genre;
+		   👉 This groups products by genre and calculates the average price per genre.
+
+11.2. HAVING Clause - Filter Groups Based on Aggregate Conditions:
+
+	Ways To Use:
+		1. Example: SELECT author_id, COUNT(*) AS total_books
+		   FROM books
+		   GROUP BY author_id
+		   HAVING COUNT(*) > 2;
+		   👉 This finds authors who have written MORE THAN 2 books (filters groups).
+
+		2. Example: SELECT member_id, COUNT(*) AS total_loans
+		   FROM loans
+		   GROUP BY member_id
+		   HAVING COUNT(*) > 5;
+		   👉 This finds members who have borrowed MORE THAN 5 books.
+
+11.3. Filtering Duplicates - Finding Values That Appear Multiple Times:
+
+	This is one of the most practical uses of GROUP BY & HAVING. You can find any column value that appears more than a certain number of times.
+
+	Ways To Use:
+		1. Example: SELECT title, COUNT(*) AS occurrences
+		   FROM books
+		   GROUP BY title
+		   HAVING COUNT(*) > 1;
+		   👉 This finds book titles that appear more than once in the books table (duplicates).
+
+		2. Example: SELECT member_id, COUNT(*) AS loan_count
+		   FROM loans
+		   GROUP BY member_id
+		   HAVING COUNT(*) > 3;
+		   👉 This finds members who have made more than 3 loans (active members).
+
+		3. Example (Library Capstone): SELECT authors.name
+		   FROM books
+		   INNER JOIN authors ON books.author_id = authors.author_id
+		   GROUP BY authors.name
+		   HAVING COUNT(*) > 2;
+		   👉 This finds authors with more than 2 books in the library.
+
+11.4. Key Differences: WHERE vs HAVING
+
+	WHERE: Filters rows BEFORE grouping (operates on individual rows)
+	HAVING: Filters groups AFTER grouping (operates on aggregated data)
+
+	Example:
+		SELECT author_id, COUNT(*) AS book_count FROM books WHERE publication_year > 1950 GROUP BY author_id HAVING COUNT(*) > 2;
+		👉 WHERE filters: only books published after 1950
+		👉 HAVING filters: only groups (authors) with more than 2 books from that filtered set
+
+11.5. Common Aggregate Functions with GROUP BY & HAVING:
+
+	COUNT(*) - Count rows in each group
+	SUM() - Sum values in each group
+	AVG() - Average values in each group
+	MAX() - Maximum value in each group
+	MIN() - Minimum value in each group
+
+	Example: SELECT genre, COUNT(*) AS total_books, AVG(price) AS avg_price, MAX(price) AS highest_price
+	         FROM products
+	         GROUP BY genre
+	         HAVING COUNT(*) > 5 AND AVG(price) > 20;
+	         👉 Finds genres with more than 5 products AND an average price over 20.
 
 
-
-	
